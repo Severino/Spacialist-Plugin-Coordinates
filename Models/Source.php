@@ -66,13 +66,31 @@ class Source extends Model
             return;
         }
 
-        $metadata = $entityAttribute->metadata ?? new \stdClass();
+        $metadata = static::decodeMetadata($entityAttribute->metadata);
         if($readonly) {
             $metadata->readonly = true;
         } else {
             unset($metadata->readonly);
         }
-        $entityAttribute->metadata = $metadata;
+        // The core model stores metadata as a plain JSON column without a cast,
+        // so an object has to be encoded before it can be bound to the query.
+        $entityAttribute->metadata = $entityAttribute->hasCast('metadata')
+            ? $metadata
+            : json_encode($metadata);
         $entityAttribute->save();
+    }
+
+    /**
+     * Metadata of an entity attribute as an object, whether the core hands it
+     * over as a JSON string, an array, an object or null.
+     */
+    public static function decodeMetadata($metadata): \stdClass {
+        if(is_string($metadata)) {
+            $metadata = json_decode($metadata);
+        }
+        if(is_array($metadata)) {
+            $metadata = (object) $metadata;
+        }
+        return $metadata instanceof \stdClass ? $metadata : new \stdClass();
     }
 }

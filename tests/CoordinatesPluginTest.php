@@ -80,10 +80,10 @@ class CoordinatesPluginTest extends PluginTestCase {
     }
 
     private function wktReadonly(): bool {
-        $metadata = EntityAttribute::where('entity_type_id', $this->entity->entity_type_id)
+        $metadata = Source::decodeMetadata(EntityAttribute::where('entity_type_id', $this->entity->entity_type_id)
             ->where('attribute_id', $this->aid['wkt'])
             ->first()
-            ->metadata;
+            ->metadata);
         return ($metadata->readonly ?? false) === true;
     }
 
